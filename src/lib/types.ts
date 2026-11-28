@@ -19,7 +19,7 @@ export interface CrmData {
   rep_action_items: string | null;
 }
 
-export type Mode = "mock" | "live";
+export type Mode = "mock" | "demo" | "live";
 export type Scenario = "success" | "missing_sku" | "noise";
 export type ScenarioChoice = "auto" | Scenario;
 export type ReplyType = "success" | "missing_sku" | "noise";

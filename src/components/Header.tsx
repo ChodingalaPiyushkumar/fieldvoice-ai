@@ -1,6 +1,6 @@
 "use client";
 
-import { FlaskConical, KeyRound, MapPin, Mic, Zap } from "lucide-react";
+import { AudioLines, FlaskConical, KeyRound, MapPin, Mic, Zap } from "lucide-react";
 import type { Mode, ScenarioChoice } from "@/lib/types";
 
 interface Props {
@@ -11,9 +11,16 @@ interface Props {
   scenario: ScenarioChoice;
   setScenario: (s: ScenarioChoice) => void;
   visitsLeft: number;
+  demoAvailable: boolean;
 }
 
-export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft }: Props) {
+const MODES: { id: Mode; label: string; Icon: typeof Zap }[] = [
+  { id: "mock", label: "Mock Mode", Icon: FlaskConical },
+  { id: "demo", label: "Free Demo", Icon: AudioLines },
+  { id: "live", label: "Live API Mode", Icon: Zap },
+];
+
+export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft, demoAvailable }: Props) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -28,26 +35,24 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
         </div>
 
         <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-sm" role="radiogroup" aria-label="Mode">
-          <button
-            role="radio"
-            aria-checked={mode === "mock"}
-            onClick={() => setMode("mock")}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
-              mode === "mock" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            <FlaskConical className="h-4 w-4" /> Mock Mode
-          </button>
-          <button
-            role="radio"
-            aria-checked={mode === "live"}
-            onClick={() => setMode("live")}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition ${
-              mode === "live" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            <Zap className="h-4 w-4" /> Live API Mode
-          </button>
+          {MODES.map(({ id, label, Icon }) => {
+            const disabled = id === "demo" && !demoAvailable;
+            return (
+              <button
+                key={id}
+                role="radio"
+                aria-checked={mode === id}
+                disabled={disabled}
+                title={disabled ? "Set GROQ_API_KEY on the server to enable the free real-voice demo" : undefined}
+                onClick={() => setMode(id)}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                  mode === id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Icon className="h-4 w-4" /> {label}
+              </button>
+            );
+          })}
         </div>
 
         {mode === "mock" ? (
@@ -64,6 +69,10 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
               <option value="noise">Noise</option>
             </select>
           </label>
+        ) : mode === "demo" ? (
+          <span className="rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700">
+            Real voice · Whisper + Llama via Groq (free)
+          </span>
         ) : (
           <label className="flex items-center gap-2 text-sm text-slate-600">
             <KeyRound className="h-4 w-4" />

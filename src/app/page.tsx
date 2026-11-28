@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/ChatPanel";
 import { CrmPanel } from "@/components/CrmPanel";
 import { Header } from "@/components/Header";
@@ -42,7 +42,27 @@ export default function Home() {
   const visitsRef = useRef(START_VISITS);
   const autoIdx = useRef(0);
 
+  const [demoAvailable, setDemoAvailable] = useState(false);
+  const modeTouched = useRef(false);
+
   const recorder = useRecorder();
+
+  // If the server has a free Groq key, open in Free Demo mode so anyone can try real voice.
+  useEffect(() => {
+    fetch("/api/config")
+      .then((r) => r.json())
+      .then((c: { demoAvailable?: boolean }) => {
+        if (!c.demoAvailable) return;
+        setDemoAvailable(true);
+        if (!modeTouched.current) setMode("demo");
+      })
+      .catch(() => {});
+  }, []);
+
+  const chooseMode = (m: Mode) => {
+    modeTouched.current = true;
+    setMode(m);
+  };
 
   const push = useCallback((m: ChatMessage) => setMessages((prev) => [...prev, m]), []);
   const bot = useCallback(
@@ -104,7 +124,7 @@ export default function Home() {
 
     let s: Scenario = scenario === "auto" ? AUTO_ORDER[autoIdx.current % 3] : scenario;
     if (mode === "mock" && scenario === "auto") autoIdx.current += 1;
-    if (mode === "live") s = "success";
+    if (mode !== "mock") s = "success";
 
     const fd = new FormData();
     fd.append("audio", rec.blob, `audio.${rec.ext}`);
@@ -171,7 +191,8 @@ export default function Home() {
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Header
         mode={mode}
-        setMode={setMode}
+        setMode={chooseMode}
+        demoAvailable={demoAvailable}
         apiKey={apiKey}
         setApiKey={setApiKey}
         scenario={scenario}

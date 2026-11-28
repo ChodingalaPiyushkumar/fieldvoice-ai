@@ -2,7 +2,28 @@ import { SYSTEM_PROMPT, WHISPER_PROMPT } from "./prompt";
 import { parseCrm } from "./schema";
 import type { CrmData, ProcessResponse, ReplyType, Scenario } from "./types";
 
-const OPENAI = "https://api.openai.com/v1";
+export interface Provider {
+  baseUrl: string;
+  apiKey: string;
+  sttModel: string;
+  llmModel: string;
+}
+
+export function openaiProvider(apiKey: string): Provider {
+  return { baseUrl: "https://api.openai.com/v1", apiKey, sttModel: "whisper-1", llmModel: "gpt-4o-mini" };
+}
+
+/** Free demo: Groq (OpenAI-compatible) using a server-side key, so viewers need no key. */
+export function groqProvider(): Provider | null {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) return null;
+  return {
+    baseUrl: "https://api.groq.com/openai/v1",
+    apiKey,
+    sttModel: process.env.GROQ_STT_MODEL || "whisper-large-v3-turbo",
+    llmModel: process.env.GROQ_LLM_MODEL || "llama-3.3-70b-versatile",
+  };
+}
 
 export function isMissingSku(d: CrmData): boolean {
   if (!d.order_details.intent) return false;
@@ -31,15 +52,15 @@ export function parseScenario(v: unknown): Scenario {
   return v === "missing_sku" || v === "noise" ? v : "success";
 }
 
-export async function transcribe(file: File, apiKey: string): Promise<string> {
+export async function transcribe(file: File, p: Provider): Promise<string> {
   const fd = new FormData();
   // Whisper infers the format from the extension, so keep the original filename.
   fd.append("file", file, file.name || "audio.webm");
-  fd.append("model", "whisper-1");
+  fd.append("model", p.sttModel);
   fd.append("prompt", WHISPER_PROMPT);
-  const res = await fetch(`${OPENAI}/audio/transcriptions`, {
+  const res = await fetch(`${p.baseUrl}/audio/transcriptions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}` },
+    headers: { Authorization: `Bearer ${p.apiKey}` },
     body: fd,
   });
   if (!res.ok) throw new Error(`Whisper ${res.status}: ${await res.text()}`);
@@ -47,12 +68,12 @@ export async function transcribe(file: File, apiKey: string): Promise<string> {
   return (json.text ?? "").trim();
 }
 
-async function chatOnce(transcript: string, apiKey: string): Promise<CrmData | null> {
-  const res = await fetch(`${OPENAI}/chat/completions`, {
+async function chatOnce(transcript: string, p: Provider): Promise<CrmData | null> {
+  const res = await fetch(`${p.baseUrl}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${p.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: p.llmModel,
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
@@ -71,11 +92,18 @@ async function chatOnce(transcript: string, apiKey: string): Promise<CrmData | n
   }
 }
 
-/** Parse with gpt-4o-mini; retry once if output fails validation. */
-export async function parseTranscript(transcript: string, apiKey: string): Promise<CrmData> {
-  const first = await chatOnce(transcript, apiKey);
+/** Parse with the provider's LLM; retry once if output fails validation. */
+export async function parseTranscript(transcript: string, p: Provider): Promise<CrmData> {
+  const first = await chatOnce(transcript, p);
   if (first) return first;
-  const second = await chatOnce(transcript, apiKey);
+  const second = await chatOnce(transcript, p);
   if (second) return second;
   throw new Error("LLM returned invalid JSON twice");
+}
+
+/** Resolves which real provider to use for live/demo modes. */
+export function resolveProvider(mode: string, apiKey: string): Provider | { error: string } {
+  if (mode === "demo") return groqProvider() ?? { error: "Free demo is not configured on this server." };
+  if (!apiKey) return { error: "Missing OpenAI API key." };
+  return openaiProvider(apiKey);
 }
