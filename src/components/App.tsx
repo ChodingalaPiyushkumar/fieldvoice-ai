@@ -5,7 +5,7 @@ import { ChatPanel } from "./ChatPanel";
 import { CrmPanel } from "./CrmPanel";
 import { Header } from "./Header";
 import type { Backend } from "@/lib/backend";
-import { useRecorder } from "@/hooks/useRecorder";
+import { useRecorder, useSimulatedRecorder } from "@/hooks/useRecorder";
 import {
   ERROR_REPLY,
   MIC_DENIED_REPLY,
@@ -26,7 +26,13 @@ const AUTO_ORDER: Scenario[] = ["success", "missing_sku", "noise"];
 const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()));
 
-export function App({ backend }: { backend: Backend }) {
+interface AppProps {
+  backend: Backend;
+  /** Sandboxed pages (Claude artifact): no mic, no outside APIs. Mock Mode only, with simulated voice notes. */
+  sandboxed?: boolean;
+}
+
+export function App({ backend, sandboxed = false }: AppProps) {
   const [mode, setMode] = useState<Mode>("mock");
   // Keys live in memory only, never persisted. One per mode: Groq for Free Demo, OpenAI for Live.
   const [keys, setKeys] = useState<Record<Mode, string>>({ mock: "", demo: "", live: "" });
@@ -44,7 +50,9 @@ export function App({ backend }: { backend: Backend }) {
   const [demoNeedsKey, setDemoNeedsKey] = useState(false);
   const modeTouched = useRef(false);
 
-  const recorder = useRecorder();
+  const realRecorder = useRecorder();
+  const fakeRecorder = useSimulatedRecorder();
+  const recorder = sandboxed ? fakeRecorder : realRecorder;
 
   const needsKey = mode === "live" || (mode === "demo" && demoNeedsKey);
   const apiKey = needsKey ? keys[mode].trim() : "";
@@ -184,6 +192,7 @@ export function App({ backend }: { backend: Backend }) {
         mode={mode}
         setMode={chooseMode}
         demoAvailable={demoAvailable}
+        sandboxed={sandboxed}
         needsKey={needsKey}
         apiKey={keys[mode]}
         setApiKey={(k) => setKeys((prev) => ({ ...prev, [mode]: k }))}
@@ -204,6 +213,7 @@ export function App({ backend }: { backend: Backend }) {
             onMicStart={onMicStart}
             onMicStop={onMicStop}
             onMicCancel={onMicCancel}
+            simulatedMic={sandboxed}
           />
         </div>
         <div className="min-w-0 flex-1">

@@ -13,6 +13,7 @@ interface Props {
   visitsLeft: number;
   demoAvailable: boolean;
   needsKey: boolean;
+  sandboxed?: boolean;
 }
 
 const MODES: { id: Mode; label: string; Icon: typeof Zap }[] = [
@@ -21,7 +22,7 @@ const MODES: { id: Mode; label: string; Icon: typeof Zap }[] = [
   { id: "live", label: "Live API Mode", Icon: Zap },
 ];
 
-export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft, demoAvailable, needsKey }: Props) {
+export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft, demoAvailable, needsKey, sandboxed = false }: Props) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -36,7 +37,7 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
         </div>
 
         <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-sm" role="radiogroup" aria-label="Mode">
-          {MODES.map(({ id, label, Icon }) => {
+          {MODES.filter((m) => !sandboxed || m.id === "mock").map(({ id, label, Icon }) => {
             const disabled = id === "demo" && !demoAvailable;
             return (
               <button
@@ -55,6 +56,12 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
             );
           })}
         </div>
+
+        {sandboxed && (
+          <span className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800">
+            Demo version · voice notes are simulated
+          </span>
+        )}
 
         {mode === "mock" ? (
           <label className="flex items-center gap-2 text-sm text-slate-600">

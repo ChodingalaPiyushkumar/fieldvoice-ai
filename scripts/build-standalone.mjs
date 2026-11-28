@@ -8,13 +8,16 @@ import * as esbuild from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tmp = path.join(root, ".standalone-tmp");
-const out = path.join(root, "dist", "fieldvoice-demo.html");
+// --artifact: Claude artifact build (sandboxed: Mock Mode only, simulated voice notes).
+const artifact = process.argv.includes("--artifact");
+const entry = artifact ? "src/standalone/artifact.tsx" : "src/standalone/main.tsx";
+const out = path.join(root, "dist", artifact ? "fieldvoice-artifact.html" : "fieldvoice-demo.html");
 mkdirSync(tmp, { recursive: true });
 mkdirSync(path.dirname(out), { recursive: true });
 
 // 1) JS bundle (React + app), minified IIFE
 const js = await esbuild.build({
-  entryPoints: [path.join(root, "src/standalone/main.tsx")],
+  entryPoints: [path.join(root, entry)],
   bundle: true,
   minify: true,
   format: "iife",

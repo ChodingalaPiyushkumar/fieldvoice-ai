@@ -141,3 +141,43 @@ export function useRecorder() {
 
   return { recording, elapsed, start, stop, cancel };
 }
+
+/**
+ * Same interface as useRecorder, but records nothing: for pages where the mic is blocked
+ * (e.g. a sandboxed artifact). Produces a silent placeholder clip that passes the size and
+ * volume checks, so only the duration (< 2 s = Noise) and the mock scenario decide the result.
+ */
+export function useSimulatedRecorder() {
+  const [recording, setRecording] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const startRef = useRef(0);
+  const timerRef = useRef<number | null>(null);
+
+  const reset = useCallback(() => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+    setRecording(false);
+    setElapsed(0);
+  }, []);
+
+  useEffect(() => reset, [reset]);
+
+  const start = useCallback(async (): Promise<RecorderError | null> => {
+    startRef.current = performance.now();
+    setRecording(true);
+    setElapsed(0);
+    timerRef.current = window.setInterval(() => {
+      setElapsed(Math.floor((performance.now() - startRef.current) / 1000));
+    }, 250);
+    return null;
+  }, []);
+
+  const stop = useCallback(async (): Promise<Recording | null> => {
+    if (!timerRef.current) return null;
+    const duration = (performance.now() - startRef.current) / 1000;
+    reset();
+    return { blob: new Blob([new Uint8Array(4096)], { type: "audio/webm" }), ext: "webm", duration, avgRms: 0.05 };
+  }, [reset]);
+
+  return { recording, elapsed, start, stop, cancel: reset };
+}

@@ -18,6 +18,8 @@ interface Props {
   onMicStart: () => void;
   onMicStop: () => void;
   onMicCancel: () => void;
+  /** Mic is simulated (no real audio is captured). */
+  simulatedMic?: boolean;
 }
 
 export function ChatPanel(p: Props) {
@@ -98,7 +100,7 @@ export function ChatPanel(p: Props) {
               <div className="flex flex-1 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm">
                 <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
                 <span className="font-medium text-slate-700 tabular-nums">{fmt(p.elapsed)}</span>
-                <span className="text-slate-400">Recording…</span>
+                <span className="text-slate-400">{p.simulatedMic ? "Simulated recording…" : "Recording…"}</span>
               </div>
               <button
                 onClick={p.onMicStop}
