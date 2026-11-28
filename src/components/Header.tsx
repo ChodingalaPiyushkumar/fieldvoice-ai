@@ -71,7 +71,7 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
           </label>
         ) : mode === "demo" ? (
           <span className="rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700">
-            Real voice · Whisper + Llama via Groq (free)
+            Real voice · Whisper via Groq (free)
           </span>
         ) : (
           <label className="flex items-center gap-2 text-sm text-slate-600">

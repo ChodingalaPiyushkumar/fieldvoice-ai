@@ -7,7 +7,7 @@ Three modes:
 | Mode | Speech-to-text + parsing | Who needs a key |
 |---|---|---|
 | **Mock Mode** | Canned scenarios | Nobody |
-| **Free Demo** | Groq `whisper-large-v3-turbo` + `llama-3.3-70b-versatile` (free tier) | Only the server (`GROQ_API_KEY`), so visitors use real voice with no key |
+| **Free Demo** | Groq `whisper-large-v3-turbo` + `openai/gpt-oss-120b` (free tier, falls back to other models if one is retired) | Only the server (`GROQ_API_KEY`), so visitors use real voice with no key |
 | **Live API Mode** | OpenAI `whisper-1` + `gpt-4o-mini` | The user types their own OpenAI key (kept in browser memory) |
 
 When `GROQ_API_KEY` is set, the app opens in Free Demo mode. Otherwise it opens in Mock Mode.
