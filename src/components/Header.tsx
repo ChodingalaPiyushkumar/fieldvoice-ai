@@ -1,28 +1,18 @@
 "use client";
 
-import { AudioLines, FlaskConical, KeyRound, MapPin, Mic, Zap } from "lucide-react";
+import { MapPin, Mic } from "lucide-react";
 import type { Mode, ScenarioChoice } from "@/lib/types";
 
 interface Props {
+  /** Picked automatically by the app (no switch in the UI). */
   mode: Mode;
-  setMode: (m: Mode) => void;
-  apiKey: string;
-  setApiKey: (k: string) => void;
   scenario: ScenarioChoice;
   setScenario: (s: ScenarioChoice) => void;
   visitsLeft: number;
-  demoAvailable: boolean;
-  needsKey: boolean;
   sandboxed?: boolean;
 }
 
-const MODES: { id: Mode; label: string; Icon: typeof Zap }[] = [
-  { id: "mock", label: "Mock Mode", Icon: FlaskConical },
-  { id: "demo", label: "Free Demo", Icon: AudioLines },
-  { id: "live", label: "Live API Mode", Icon: Zap },
-];
-
-export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft, demoAvailable, needsKey, sandboxed = false }: Props) {
+export function Header({ mode, scenario, setScenario, visitsLeft, sandboxed = false }: Props) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -36,34 +26,13 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
           </div>
         </div>
 
-        <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-sm" role="radiogroup" aria-label="Mode">
-          {MODES.filter((m) => !sandboxed || m.id === "mock").map(({ id, label, Icon }) => {
-            const disabled = id === "demo" && !demoAvailable;
-            return (
-              <button
-                key={id}
-                role="radio"
-                aria-checked={mode === id}
-                disabled={disabled}
-                title={disabled ? "Set GROQ_API_KEY on the server to enable the free real-voice demo" : undefined}
-                onClick={() => setMode(id)}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                  mode === id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                <Icon className="h-4 w-4" /> {label}
-              </button>
-            );
-          })}
-        </div>
-
         {sandboxed && (
           <span className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800">
             Demo version · voice notes are simulated
           </span>
         )}
 
-        {mode === "mock" ? (
+        {mode === "mock" && (
           <label className="flex items-center gap-2 text-sm text-slate-600">
             Mock scenario
             <select
@@ -76,33 +45,6 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
               <option value="missing_sku">Missing SKU</option>
               <option value="noise">Noise</option>
             </select>
-          </label>
-        ) : mode === "demo" && !needsKey ? (
-          <span className="rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700">
-            Real voice · Whisper via Groq (free)
-          </span>
-        ) : (
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <KeyRound className="h-4 w-4" />
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={mode === "demo" ? "Free Groq API key (gsk_…)" : "OpenAI API key (sk-…)"}
-              autoComplete="off"
-              spellCheck={false}
-              className="w-56 rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
-            />
-            {mode === "demo" && (
-              <a
-                href="https://console.groq.com/keys"
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-medium whitespace-nowrap text-emerald-700 underline underline-offset-2"
-              >
-                Get free key
-              </a>
-            )}
           </label>
         )}
 

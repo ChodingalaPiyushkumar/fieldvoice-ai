@@ -10,7 +10,6 @@ import {
   ERROR_REPLY,
   MIC_DENIED_REPLY,
   MIC_UNSUPPORTED_REPLY,
-  needKeyReply,
   NOISE_REPLY,
   missingSkuReply,
   successReply,
@@ -34,8 +33,6 @@ interface AppProps {
 
 export function App({ backend, sandboxed = false }: AppProps) {
   const [mode, setMode] = useState<Mode>("mock");
-  // Keys live in memory only, never persisted. One per mode: Groq for Free Demo, OpenAI for Live.
-  const [keys, setKeys] = useState<Record<Mode, string>>({ mock: "", demo: "", live: "" });
   const [scenario, setScenario] = useState<ScenarioChoice>("auto");
   const [visitsLeft, setVisitsLeft] = useState(START_VISITS);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -46,33 +43,23 @@ export function App({ backend, sandboxed = false }: AppProps) {
   const visitsRef = useRef(START_VISITS);
   const autoIdx = useRef(0);
 
-  const [demoAvailable, setDemoAvailable] = useState(false);
-  const [demoNeedsKey, setDemoNeedsKey] = useState(false);
-  const modeTouched = useRef(false);
 
   const realRecorder = useRecorder();
   const fakeRecorder = useSimulatedRecorder();
   const recorder = sandboxed ? fakeRecorder : realRecorder;
 
-  const needsKey = mode === "live" || (mode === "demo" && demoNeedsKey);
-  const apiKey = needsKey ? keys[mode].trim() : "";
+  // No mode switch in the UI and no key field: real voice only when the server holds the key.
+  const apiKey = "";
 
-  // If Free Demo works without a key (server-side Groq key), open in it so anyone can try real voice.
+  // Real voice when the server has a Groq key; otherwise Mock Mode.
   useEffect(() => {
     backend
       .demoConfig()
       .then((c) => {
-        setDemoAvailable(c.available);
-        setDemoNeedsKey(c.needsKey);
-        if (c.available && !c.needsKey && !modeTouched.current) setMode("demo");
+        if (!sandboxed && c.available && !c.needsKey) setMode("demo");
       })
       .catch(() => {});
-  }, [backend]);
-
-  const chooseMode = (m: Mode) => {
-    modeTouched.current = true;
-    setMode(m);
-  };
+  }, [backend, sandboxed]);
 
   const push = useCallback((m: ChatMessage) => setMessages((prev) => [...prev, m]), []);
   const bot = useCallback(
@@ -120,11 +107,6 @@ export function App({ backend, sandboxed = false }: AppProps) {
     push({ id: uid(), from: "rep", kind: "voice", url, duration: rec.duration, time: now() });
     setPendingSkuCardId(null); // a new voice note abandons any pending SKU question
 
-    if (needsKey && !apiKey) {
-      bot(needKeyReply(mode));
-      return;
-    }
-
     let s: Scenario = scenario === "auto" ? AUTO_ORDER[autoIdx.current % 3] : scenario;
     if (mode === "mock" && scenario === "auto") autoIdx.current += 1;
     if (mode !== "mock") s = "success";
@@ -167,11 +149,6 @@ export function App({ backend, sandboxed = false }: AppProps) {
       }
     }
 
-    if (needsKey && !apiKey) {
-      bot(needKeyReply(mode));
-      return;
-    }
-
     // Typed messages are never Noise; Auto resolves to Success.
     const s: Scenario = scenario === "auto" || scenario === "noise" ? "success" : scenario;
 
@@ -190,15 +167,10 @@ export function App({ backend, sandboxed = false }: AppProps) {
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Header
         mode={mode}
-        setMode={chooseMode}
-        demoAvailable={demoAvailable}
-        sandboxed={sandboxed}
-        needsKey={needsKey}
-        apiKey={keys[mode]}
-        setApiKey={(k) => setKeys((prev) => ({ ...prev, [mode]: k }))}
         scenario={scenario}
         setScenario={setScenario}
         visitsLeft={visitsLeft}
+        sandboxed={sandboxed}
       />
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-6 lg:flex-row lg:items-start">
         <div className="w-full lg:sticky lg:top-24 lg:w-[420px] lg:shrink-0">
