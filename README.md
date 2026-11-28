@@ -36,6 +36,20 @@ npm run dev
 
 Microphone access needs `localhost` or HTTPS.
 
+## Standalone HTML demo (no server)
+
+```bash
+npm run build:standalone   # writes dist/fieldvoice-demo.html
+```
+
+This builds the whole app into one HTML file (about 700 KB) that anyone can open by double-clicking. It needs no install and no server.
+
+- **Mock Mode** works offline, including real mic recording and the noise check.
+- **Free Demo** asks the viewer for their own free Groq key and calls Groq directly from the browser.
+- **Live API Mode** does the same with an OpenAI key.
+
+No key is ever baked into the file. The standalone build uses the same `App` component and processing pipeline (`src/lib/pipeline.ts`) as the Next.js app, with an in-browser backend (`src/lib/local-backend.ts`) in place of the API routes.
+
 ## Deploy (Vercel)
 
 1. Push this repo to GitHub.
@@ -48,15 +62,21 @@ Or from the CLI: `npx vercel login && npx vercel --prod`.
 ```
 src/
   app/
-    page.tsx                    # client page: chat + CRM state machine
+    page.tsx                    # renders <App> with the HTTP backend
     api/process-audio/route.ts  # noise check → STT → LLM parse (or mock)
     api/process-text/route.ts   # LLM parse (or mock) for typed messages
     api/config/route.ts         # reports whether Free Demo is configured
-  components/                   # Header, ChatPanel, CrmPanel, VoiceBubble, RichText
+  components/App.tsx            # the whole app UI + state, given a backend
+  components/                   # Header, ChatPanel, CrmPanel, VoiceBubble, RichText, SpeakGuide
+  standalone/main.tsx           # entry for the single-file HTML build
   hooks/useRecorder.ts          # MediaRecorder + AnalyserNode RMS metering
   lib/
+    pipeline.ts                 # noise check → STT → LLM parse (or mock); shared by server and standalone
+    core.ts                     # Groq/OpenAI calls (fetch), model fallback, reply-type logic
+    backend.ts                  # Backend interface + HTTP backend (Next.js)
+    local-backend.ts            # in-browser backend (standalone HTML)
+    server.ts                   # server-side provider (GROQ_API_KEY env) + error responses
     schema.ts                   # lenient zod schema
-    server.ts                   # OpenAI calls (fetch), reply-type logic
     prompt.ts                   # system prompt + Whisper prompt
     mock.ts                     # mock transcripts and JSON
     replies.ts                  # bot reply templates

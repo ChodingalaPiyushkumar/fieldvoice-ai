@@ -12,6 +12,7 @@ interface Props {
   setScenario: (s: ScenarioChoice) => void;
   visitsLeft: number;
   demoAvailable: boolean;
+  needsKey: boolean;
 }
 
 const MODES: { id: Mode; label: string; Icon: typeof Zap }[] = [
@@ -20,7 +21,7 @@ const MODES: { id: Mode; label: string; Icon: typeof Zap }[] = [
   { id: "live", label: "Live API Mode", Icon: Zap },
 ];
 
-export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft, demoAvailable }: Props) {
+export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario, visitsLeft, demoAvailable, needsKey }: Props) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -69,7 +70,7 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
               <option value="noise">Noise</option>
             </select>
           </label>
-        ) : mode === "demo" ? (
+        ) : mode === "demo" && !needsKey ? (
           <span className="rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700">
             Real voice · Whisper via Groq (free)
           </span>
@@ -80,11 +81,21 @@ export function Header({ mode, setMode, apiKey, setApiKey, scenario, setScenario
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="OpenAI API key (sk-…)"
+              placeholder={mode === "demo" ? "Free Groq API key (gsk_…)" : "OpenAI API key (sk-…)"}
               autoComplete="off"
               spellCheck={false}
               className="w-56 rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
+            {mode === "demo" && (
+              <a
+                href="https://console.groq.com/keys"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-medium whitespace-nowrap text-emerald-700 underline underline-offset-2"
+              >
+                Get free key
+              </a>
+            )}
           </label>
         )}
 

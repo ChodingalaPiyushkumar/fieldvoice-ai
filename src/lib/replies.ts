@@ -1,10 +1,13 @@
-import type { CrmData } from "./types";
+import type { CrmData, Mode } from "./types";
 
 export const NOISE_REPLY =
   "🔇 *Too much background traffic to hear clearly.* Could you type or re-record just the order amount?";
 export const ERROR_REPLY = "Something went wrong, please try again.";
-export const NEED_KEY_REPLY =
-  "🔑 *Live API Mode needs an OpenAI API key.* Please paste it in the key field at the top, then send again.";
+export function needKeyReply(mode: Mode) {
+  return mode === "demo"
+    ? "🔑 *Free Demo needs a free Groq API key.* Get one at console.groq.com/keys, paste it in the key field at the top, then send again."
+    : "🔑 *Live API Mode needs an OpenAI API key.* Please paste it in the key field at the top, then send again.";
+}
 export const MIC_DENIED_REPLY =
   "🎤 *Microphone access was denied.* Allow mic access in your browser settings, or just type your update.";
 export const MIC_UNSUPPORTED_REPLY =
