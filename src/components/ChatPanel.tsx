@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCheck, Mic, MoreVertical, Phone, SendHorizontal, Square
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/ui-types";
 import { RichText } from "./RichText";
+import { SpeakChips, SpeakGuide } from "./SpeakGuide";
 import { VoiceBubble, fmt } from "./VoiceBubble";
 
 interface Props {
@@ -65,9 +66,7 @@ export function ChatPanel(p: Props) {
           className="wa-bg h-[min(60vh,520px)] space-y-2 overflow-y-auto px-3 py-3"
           aria-live="polite"
         >
-          <div className="mx-auto w-fit rounded-md bg-[#FFF5C4] px-3 py-1 text-center text-[11px] text-slate-700 shadow-sm">
-            🔒 Send a voice note or type your visit update.
-          </div>
+          <SpeakGuide onUseExample={setText} />
           {p.messages.map((m) => (
             <Bubble key={m.id} m={m} />
           ))}
@@ -86,6 +85,7 @@ export function ChatPanel(p: Props) {
 
         {/* Input bar */}
         <div className="bg-[#F0F0F0] px-2 py-2">
+          {p.recording && <SpeakChips />}
           {p.recording ? (
             <div className="flex items-center gap-2">
               <button
