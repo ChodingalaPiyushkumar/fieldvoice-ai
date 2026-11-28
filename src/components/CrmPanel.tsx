@@ -33,7 +33,7 @@ export function CrmPanel({ cards, loading }: { cards: CrmCard[]; loading: boolea
     <section className="flex w-full flex-col">
       <div className="mb-4 flex items-end justify-between">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Manager CRM</h2>
+          <h2 className="text-lg font-bold text-slate-900">Manager CRM view</h2>
           <p className="text-sm text-slate-500">Live feed of field visits, newest first</p>
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">

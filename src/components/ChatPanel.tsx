@@ -40,6 +40,10 @@ export function ChatPanel(p: Props) {
 
   return (
     <div className="mx-auto w-full max-w-[400px]">
+      <div className="mb-4">
+        <h2 className="text-lg font-bold text-slate-900">Field Agent View</h2>
+        <p className="text-sm text-slate-500">What the sales rep sees on WhatsApp</p>
+      </div>
       <div className="overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl">
         {/* Status bar */}
         <div className="flex items-center justify-between bg-[#075E54] px-6 pt-2 pb-1 text-[11px] font-medium text-white/90">

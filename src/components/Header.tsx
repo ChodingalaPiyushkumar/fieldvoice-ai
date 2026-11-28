@@ -3,6 +3,9 @@
 import { MapPin, Mic } from "lucide-react";
 import type { Mode, ScenarioChoice } from "@/lib/types";
 
+/** Sample field agent shown in the header (no login in this prototype). */
+const AGENT = { name: "Rahul Mehta", initials: "RM", role: "Field Agent · Ahmedabad" };
+
 interface Props {
   /** Picked automatically by the app (no switch in the UI). */
   mode: Mode;
@@ -47,6 +50,16 @@ export function Header({ mode, scenario, setScenario, visitsLeft, sandboxed = fa
             </select>
           </label>
         )}
+
+        <div className="flex items-center gap-2" title="Field agent (sample)">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800">
+            {AGENT.initials}
+          </div>
+          <div className="leading-tight">
+            <div className="text-sm font-semibold text-slate-900">{AGENT.name}</div>
+            <div className="text-[11px] text-slate-500">{AGENT.role}</div>
+          </div>
+        </div>
 
         <div
           className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${
