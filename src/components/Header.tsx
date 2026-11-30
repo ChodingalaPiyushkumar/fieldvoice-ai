@@ -13,9 +13,11 @@ interface Props {
   setScenario: (s: ScenarioChoice) => void;
   visitsLeft: number;
   sandboxed?: boolean;
+  /** Server has no GROQ_API_KEY: real voice is off, the app runs on sample data. */
+  keyNotSet?: boolean;
 }
 
-export function Header({ mode, scenario, setScenario, visitsLeft, sandboxed = false }: Props) {
+export function Header({ mode, scenario, setScenario, visitsLeft, sandboxed = false, keyNotSet = false }: Props) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -32,6 +34,15 @@ export function Header({ mode, scenario, setScenario, visitsLeft, sandboxed = fa
         {sandboxed && (
           <span className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800">
             Demo version · voice notes are simulated
+          </span>
+        )}
+
+        {keyNotSet && (
+          <span
+            className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800"
+            title="Add GROQ_API_KEY (free at console.groq.com/keys) to .env to turn on real voice"
+          >
+            Real voice: key not set · using sample data
           </span>
         )}
 

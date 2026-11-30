@@ -1,0 +1,16 @@
+# Start the app:  docker compose up --build
+# Then open:      http://localhost:3000
+#
+# No keys are needed: without GROQ_API_KEY the app runs on sample data and says "key not set".
+# To turn on real voice, put GROQ_API_KEY in a .env file next to this one (see .env.example).
+services:
+  app:
+    build: .
+    image: fieldvoice-ai
+    ports:
+      - "3000:3000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_STT_MODEL: ${GROQ_STT_MODEL:-}
+      GROQ_LLM_MODEL: ${GROQ_LLM_MODEL:-}
+    restart: unless-stopped

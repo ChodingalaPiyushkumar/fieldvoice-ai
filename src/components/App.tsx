@@ -33,6 +33,7 @@ interface AppProps {
 
 export function App({ backend, sandboxed = false }: AppProps) {
   const [mode, setMode] = useState<Mode>("mock");
+  const [keyNotSet, setKeyNotSet] = useState(false);
   const [scenario, setScenario] = useState<ScenarioChoice>("auto");
   const [visitsLeft, setVisitsLeft] = useState(START_VISITS);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -56,7 +57,9 @@ export function App({ backend, sandboxed = false }: AppProps) {
     backend
       .demoConfig()
       .then((c) => {
-        if (!sandboxed && c.available && !c.needsKey) setMode("demo");
+        if (sandboxed) return;
+        if (c.available && !c.needsKey) setMode("demo");
+        else if (!c.needsKey) setKeyNotSet(true); // server without GROQ_API_KEY: say so, run on sample data
       })
       .catch(() => {});
   }, [backend, sandboxed]);
@@ -171,6 +174,7 @@ export function App({ backend, sandboxed = false }: AppProps) {
         setScenario={setScenario}
         visitsLeft={visitsLeft}
         sandboxed={sandboxed}
+        keyNotSet={keyNotSet}
       />
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-6 lg:flex-row lg:items-start">
         <div className="w-full lg:sticky lg:top-24 lg:w-[420px] lg:shrink-0">
