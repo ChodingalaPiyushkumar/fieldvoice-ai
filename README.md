@@ -2,22 +2,22 @@
 
 WhatsApp-to-CRM voice assistant prototype for Indian B2B field sales reps. A rep sends a Hinglish voice note (or types an update); FieldVoice transcribes it, extracts structured visit data and drops a card into the manager's CRM feed.
 
-Three modes:
+Two modes:
 
 | Mode | Speech-to-text + parsing | Who needs a key |
 |---|---|---|
-| **Mock Mode** | Canned scenarios | Nobody |
-| **Free Demo** | Groq `whisper-large-v3-turbo` + `openai/gpt-oss-120b` (free tier, falls back to other models if one is retired) | Only the server (`GROQ_API_KEY`), so visitors use real voice with no key |
-| **Live API Mode** | OpenAI `whisper-1` + `gpt-4o-mini` | The user types their own OpenAI key (kept in browser memory) |
+| **Mock Mode** (sample data) | Canned scenarios | Nobody |
+| **Real voice** | Groq `whisper-large-v3-turbo` + `openai/gpt-oss-120b` (free tier, falls back to other models if one is retired) | Only the server (`GROQ_API_KEY`), so visitors use real voice with no key |
 
-The app picks the mode automatically; there is no mode switch in the UI. When `GROQ_API_KEY` is set, it uses real voice. Otherwise it uses Mock Mode and shows "key not set". Live API Mode is kept in the server code but has no control in the UI.
+The app picks the mode automatically; there is no mode switch in the UI. When `GROQ_API_KEY` is set, it uses real voice. Otherwise it uses Mock Mode and shows "key not set". An OpenAI mode is kept in the server code but has no control in the UI.
 
 ## Features
 
-- **Split screen:** WhatsApp-style chat in a phone frame (left) and a Manager CRM feed (right). Below 1024px the panels stack.
+- **Split screen:** WhatsApp-style chat in a phone frame (left) and a Manager CRM view (right). Below 1024px the panels stack.
 - **Voice notes:** MediaRecorder (`audio/webm`, falls back to `audio/mp4` on Safari), with a pulsing recording dot, mm:ss timer and cancel button.
 - **Noise detection:** the client measures average RMS volume (< 0.01 means low volume). The server returns Noise for clips under 2 s, files under 3 KB, or low volume.
-- **Live API Mode:** OpenAI `whisper-1` speech-to-text, then `gpt-4o-mini` JSON parsing, checked by a lenient zod schema with one retry. The API key stays in browser memory only.
+- **Voice-note template:** a "What to say" checklist of the 7 details the CRM needs, with a Hinglish example.
+- **Real voice:** Groq Whisper speech-to-text, then LLM JSON parsing, checked by a lenient zod schema with one retry. The key stays on the server.
 - **Mock Mode:** scenarios Auto (rotates Success → Missing SKU → Noise), Success, Missing SKU and Noise.
 - **Missing SKU follow-up:** the bot asks for the product. The rep's next typed reply fills the SKU on the same card.
 
@@ -54,11 +54,10 @@ npm run build:standalone   # writes dist/fieldvoice-demo.html
 
 This builds the whole app into one HTML file (about 700 KB) that anyone can open by double-clicking. It needs no install and no server.
 
-- **Mock Mode** works offline, including real mic recording and the noise check.
-- **Free Demo** asks the viewer for their own free Groq key and calls Groq directly from the browser.
-- **Live API Mode** does the same with an OpenAI key.
+- It runs in Mock Mode and works offline, including real mic recording and the noise check.
+- Real voice is not available in the file: there is no way to enter a key, and none is baked in.
 
-No key is ever baked into the file. The standalone build uses the same `App` component and processing pipeline (`src/lib/pipeline.ts`) as the Next.js app, with an in-browser backend (`src/lib/local-backend.ts`) in place of the API routes.
+The standalone build uses the same `App` component and processing pipeline (`src/lib/pipeline.ts`) as the Next.js app, with an in-browser backend (`src/lib/local-backend.ts`) in place of the API routes.
 
 ## Deploy (Vercel)
 
